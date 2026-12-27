@@ -21,7 +21,7 @@
 "Play Demo" = "Play Demo";
 "Name" = "Name";
 "Serial number" = "Serial number";
-"Number of Copies" = "Number of Copies";
+"Order Number" = "Order Number";
 "Check your details" = "Check your details";
 "Please complete all three fields." = "Please complete all three fields.";
 "Preferences" = "Preferences";
@@ -38,7 +38,7 @@
 "Full version activated" = "Full version activated";
 "Your registration is saved." = "Your registration is saved.";
 "Registration failed" = "Registration failed";
-"Check your name, serial number and number of copies." = "Check your name, serial number and number of copies.";
+"Check your name, serial number and order number." = "Check your name, serial number and order number.";
 "Controls" = "Controls";
 "F1  Preferences\nOption + mouse  Zoom\nRight mouse button  Pan\nControl + drag  Snap to grid\nDelete  Remove part" = "F1  Preferences\nOption + mouse  Zoom\nRight mouse button  Pan\nControl + drag  Snap to grid\nDelete  Remove part";
 "Screen resolution" = "Screen resolution";
@@ -65,7 +65,7 @@
 "Credits" = "CREDITS";
 "Continue" = "SAVE & CONTINUE";
 "Demo reminder" = "DEMO - PURCHASE NOW TO UNLOCK ALL FEATURES!";
-"Purchased" = "LICENSED TO %s, COPIES %s";
+"Purchased" = "PURCHASED BY %s, ORDER ID %s";
 "Score" = "SCORE";
 "Level" = "LEVEL";
 "Bonus" = "BONUS";

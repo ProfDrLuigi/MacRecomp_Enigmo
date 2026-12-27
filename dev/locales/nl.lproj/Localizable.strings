@@ -21,7 +21,7 @@
 "Play Demo" = "Demo spelen";
 "Name" = "Naam";
 "Serial number" = "Serienummer";
-"Number of Copies" = "Aantal exemplaren";
+"Order Number" = "Bestelnummer";
 "Check your details" = "Controleer je gegevens";
 "Please complete all three fields." = "Vul alle drie de velden in.";
 "Preferences" = "Voorkeuren";
@@ -38,7 +38,7 @@
 "Full version activated" = "Volledige versie geactiveerd";
 "Your registration is saved." = "Je registratie is opgeslagen.";
 "Registration failed" = "Registratie mislukt";
-"Check your name, serial number and number of copies." = "Controleer je naam, serienummer en het aantal exemplaren.";
+"Check your name, serial number and order number." = "Controleer je naam, serienummer en bestelnummer.";
 "Controls" = "Bediening";
 "F1  Preferences\nOption + mouse  Zoom\nRight mouse button  Pan\nControl + drag  Snap to grid\nDelete  Remove part" = "F1  Voorkeuren\n⌥ + muis  Zoomen\nRechtermuisknop  Camera bewegen\n⌃ + slepen  Uitlijnen op raster\nDelete  Onderdeel verwijderen";
 "Screen resolution" = "Schermresolutie";
@@ -65,7 +65,7 @@
 "Credits" = "MEDEWERKERS";
 "Continue" = "GA DOOR";
 "Demo reminder" = "DEMO - KOOP HET VOLLEDIGE SPEL";
-"Purchased" = "LICENTIE VAN %s, AANTAL %s";
+"Purchased" = "GEKOCHT DOOR %s, BESTELNR. %s";
 "Score" = "PUNTEN";
 "Level" = "NIVEAU";
 "Bonus" = "BONUS";

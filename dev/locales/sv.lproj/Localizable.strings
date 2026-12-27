@@ -21,7 +21,7 @@
 "Play Demo" = "Spela demot";
 "Name" = "Namn";
 "Serial number" = "Serienummer";
-"Number of Copies" = "Antal exemplar";
+"Order Number" = "Ordernummer";
 "Check your details" = "Kontrollera uppgifterna";
 "Please complete all three fields." = "Fyll i alla tre fält.";
 "Preferences" = "Inställningar";
@@ -38,7 +38,7 @@
 "Full version activated" = "Fullständig version aktiverad";
 "Your registration is saved." = "Registreringen har sparats.";
 "Registration failed" = "Registreringen misslyckades";
-"Check your name, serial number and number of copies." = "Kontrollera namn, serienummer och antal exemplar.";
+"Check your name, serial number and order number." = "Kontrollera namn, serienummer och ordernummer.";
 "Controls" = "Styrning";
 "F1  Preferences\nOption + mouse  Zoom\nRight mouse button  Pan\nControl + drag  Snap to grid\nDelete  Remove part" = "F1  Inställningar\n⌥ + mus  Zooma\nHöger musknapp  Flytta kameran\n⌃ + dra  Fäst vid rutnät\nDelete  Ta bort del";
 "Screen resolution" = "Skärmupplösning";
@@ -65,7 +65,7 @@
 "Credits" = "MEDVERKANDE";
 "Continue" = "FORTSÄTT";
 "Demo reminder" = "DEMO - KÖP HELA SPELET";
-"Purchased" = "LICENS FÖR %s, ANTAL %s";
+"Purchased" = "KÖPT AV %s, ORDERNR %s";
 "Score" = "POÄNG";
 "Level" = "NIVÅ";
 "Bonus" = "BONUS";

@@ -221,7 +221,7 @@ static void registration(uint32_t hwnd) {
     [alert addButtonWithTitle:L(@"Play Demo")];
     [alert addButtonWithTitle:L(@"Quit")];
     NSView *body = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 402, 124)];
-    NSArray *labels = @[ L(@"Name"), L(@"Serial number"), L(@"Number of Copies") ];
+    NSArray *labels = @[ L(@"Name"), L(@"Serial number"), L(@"Order Number") ];
     NSMutableArray<NSTextField *> *fields = [NSMutableArray array];
     for (int i = 0; i < 3; i++) {
         int y = 88 - i * 38;
@@ -373,7 +373,7 @@ void enigmo_dialog(uint32_t hwnd, uint32_t id) {
         } else if (id == 201) {
             rejected = YES;
             notify_user(L(@"Registration failed"),
-                        L(@"Check your name, serial number and number of copies."));
+                        L(@"Check your name, serial number and order number."));
             click(hwnd, 1);
         } else if (id == 139 || (id >= 165 && id <= 170))
             preferences(hwnd);

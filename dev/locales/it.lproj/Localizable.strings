@@ -21,7 +21,7 @@
 "Play Demo" = "Gioca alla demo";
 "Name" = "Nome";
 "Serial number" = "Numero di serie";
-"Number of Copies" = "Numero di copie";
+"Order Number" = "N. ordine";
 "Check your details" = "Controlla i dati";
 "Please complete all three fields." = "Compila tutti e tre i campi.";
 "Preferences" = "Preferenze";
@@ -38,7 +38,7 @@
 "Full version activated" = "Versione completa attivata";
 "Your registration is saved." = "La registrazione è stata salvata.";
 "Registration failed" = "Registrazione non riuscita";
-"Check your name, serial number and number of copies." = "Controlla il nome, il numero di serie e il numero di copie.";
+"Check your name, serial number and order number." = "Controlla nome, numero di serie e numero d’ordine.";
 "Controls" = "Comandi";
 "F1  Preferences\nOption + mouse  Zoom\nRight mouse button  Pan\nControl + drag  Snap to grid\nDelete  Remove part" = "F1  Preferenze\n⌥ + mouse  Zoom\nPulsante destro  Sposta la visuale\n⌃ + trascina  Allinea alla griglia\nCanc  Rimuovi pezzo";
 "Screen resolution" = "Risoluzione schermo";
@@ -65,7 +65,7 @@
 "Credits" = "AUTORI";
 "Continue" = "CONTINUA";
 "Demo reminder" = "DEMO - ACQUISTA IL GIOCO COMPLETO";
-"Purchased" = "LICENZA DI %s, COPIE %s";
+"Purchased" = "ACQUISTO DI %s, ORDINE %s";
 "Score" = "PUNTI";
 "Level" = "LIVELLO";
 "Bonus" = "BONUS";

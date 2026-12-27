@@ -21,7 +21,7 @@
 "Play Demo" = "Demo spielen";
 "Name" = "Name";
 "Serial number" = "Seriennummer";
-"Number of Copies" = "Anzahl der Kopien";
+"Order Number" = "Bestellnummer";
 "Check your details" = "Daten prüfen";
 "Please complete all three fields." = "Bitte alle drei Felder ausfüllen.";
 "Preferences" = "Einstellungen";
@@ -38,7 +38,7 @@
 "Full version activated" = "Vollversion aktiviert";
 "Your registration is saved." = "Die Registrierung ist gespeichert.";
 "Registration failed" = "Registrierung fehlgeschlagen";
-"Check your name, serial number and number of copies." = "Prüfe den Namen, die Seriennummer und die Anzahl der Kopien.";
+"Check your name, serial number and order number." = "Prüfe Name, Seriennummer und Bestellnummer.";
 "Controls" = "Steuerung";
 "F1  Preferences\nOption + mouse  Zoom\nRight mouse button  Pan\nControl + drag  Snap to grid\nDelete  Remove part" = "F1  Einstellungen\n⌥ + Maus  Zoom\nRechte Maustaste  Kamera bewegen\n⌃ + Ziehen  Am Raster ausrichten\nEntf  Bauteil löschen";
 "Screen resolution" = "Bildschirmauflösung";
@@ -65,7 +65,7 @@
 "Credits" = "MITWIRKENDE";
 "Continue" = "WEITER";
 "Demo reminder" = "DEMO - VOLLVERSION KAUFEN";
-"Purchased" = "LIZENZ FÜR %s, KOPIEN %s";
+"Purchased" = "GEKAUFT VON %s, BESTELLNR. %s";
 "Score" = "PUNKTE";
 "Level" = "LEVEL";
 "Bonus" = "BONUS";

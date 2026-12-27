@@ -22,7 +22,7 @@ Guide streams of liquid through 3D puzzles with bumpers, ramps and other tools. 
 
 ## Full version
 
-Google **“Enigmo Deluxe”** (My Abandonware) for information about the full version and how to obtain it. To activate the full game, enter your registered name, serial number and number of copies in the registration window. The game checks those details and saves the registration locally. You can also choose **Play Demo**.
+Google **“Enigmo Deluxe”** (My Abandonware) for information about the full version and how to obtain it. To activate the full game, enter your registered name, serial number and order number in the registration window. The game checks those details and saves the registration locally. You can also choose **Play Demo**.
 
 ## Features
 
