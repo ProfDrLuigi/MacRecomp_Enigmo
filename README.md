@@ -16,7 +16,7 @@ Guide streams of liquid through 3D puzzles with bumpers, ramps and other tools. 
 
 ## First launch
 
-1. Unzip the release and open **Enigmo Deluxe.app**. The launcher downloads [work.zip](work.zip), checks its SHA-256 digest and installs the game under `~/Library/Application Support/PCNative/Enigmo Deluxe/work/`.
+1. Unzip the release and open **Enigmo Deluxe.app** (My Abandonware). The launcher downloads [work.zip](work.zip), checks its SHA-256 digest and installs the game under `~/Library/Application Support/PCNative/Enigmo Deluxe/work/`.
 2. The launcher uses the macOS Git client to fetch the archive. You can also select a local copy of `work.zip` if the download fails.
 3. Choose the game language and graphics settings, then click **Play**. Subsequent launches use the local installation and work offline.
 
