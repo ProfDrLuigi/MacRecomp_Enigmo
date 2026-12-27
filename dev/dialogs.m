@@ -3,6 +3,66 @@
 #include "Settings.h"
 #define L(key) NSLocalizedString(key, nil)
 
+static void draw_hint(NSBundle *locale, unsigned index, NSRect bounds) {
+    NSString *key = [NSString stringWithFormat:@"Tutorial %u", index];
+    NSString *text = [locale localizedStringForKey:key value:nil table:nil];
+    NSBezierPath *background = [NSBezierPath bezierPathWithRoundedRect:bounds xRadius:6 yRadius:6];
+    [[NSColor colorWithSRGBRed:0.11 green:0.07 blue:0.05 alpha:1] setFill];
+    [background fill];
+
+    NSMutableParagraphStyle *paragraph = [NSMutableParagraphStyle new];
+    paragraph.alignment = NSTextAlignmentCenter;
+    NSDictionary *attributes = @{
+        NSFontAttributeName : [NSFont boldSystemFontOfSize:18],
+        NSForegroundColorAttributeName : [NSColor colorWithSRGBRed:0.79 green:0.96 blue:0.24 alpha:1],
+        NSParagraphStyleAttributeName : paragraph
+    };
+    NSSize size = [text sizeWithAttributes:attributes];
+    NSRect line = NSMakeRect(NSMidX(bounds) - size.width / 2, NSMidY(bounds) - size.height / 2, size.width,
+                             size.height);
+    [text drawInRect:line withAttributes:attributes];
+}
+
+// The English instructions are part of the 1024 x 768 JPEG. Draw on the
+// decoded BGRA pixels before the game splits the picture into textures.
+void enigmo_picture(uint32_t spec, uint32_t picture) {
+    unsigned language = MEM32(0x4f6148);
+    if (!spec || !picture || !language || language >= languageCount)
+        return;
+    const char *path = hle_ptr(MEM32(spec + 0x104));
+    if (!path || strcasecmp(path, "C:\\Data\\Images\\HowTo.jpg"))
+        return;
+    uint32_t map = MEM32(picture + 4);
+    if (!map || MEM32(picture + 16) != 1024 || MEM32(picture + 20) != 768)
+        return;
+    if ((MEM16(map + 4) & 0x3fff) != 4096 || MEM16(map + 42) != 32 || !MEM32(map))
+        return;
+
+    @autoreleasepool {
+        NSString *folder = [NSBundle.mainBundle pathForResource:@(languages[language].code) ofType:@"lproj"];
+        NSBundle *locale = [NSBundle bundleWithPath:folder];
+        if (!locale)
+            return;
+        CGColorSpaceRef space = CGColorSpaceCreateDeviceRGB();
+        CGContextRef context =
+            CGBitmapContextCreate(hle_ptr(MEM32(map)), 1024, 768, 8, 4096, space,
+                                  kCGImageAlphaPremultipliedFirst | kCGBitmapByteOrder32Little);
+        CGColorSpaceRelease(space);
+        if (!context)
+            return;
+        [NSGraphicsContext saveGraphicsState];
+        NSGraphicsContext.currentContext = [NSGraphicsContext graphicsContextWithCGContext:context
+                                                                                   flipped:NO];
+        draw_hint(locale, 1, NSMakeRect(186, 278, 262, 40));
+        draw_hint(locale, 2, NSMakeRect(154, 168, 306, 66));
+        draw_hint(locale, 3, NSMakeRect(525, 59, 296, 64));
+        [NSGraphicsContext restoreGraphicsState];
+        CGContextRelease(context);
+        if (getenv("ENIGMO_TRACE"))
+            fprintf(stderr, "[tutorial] %s\n", languages[language].code);
+    }
+}
+
 static void choose_file(BOOL save) {
     @autoreleasepool {
         uint32_t options = A32(0);
@@ -14,6 +74,20 @@ static void choose_file(BOOL save) {
         NSSavePanel *panel = save ? [NSSavePanel savePanel] : [NSOpenPanel openPanel];
         if (!save)
             ((NSOpenPanel *)panel).canChooseDirectories = NO;
+        uint32_t filter = MEM32(options + 12);
+        const char *description = filter ? hle_ptr(filter) : NULL;
+        if (description && !strcmp(description + strlen(description) + 1, "*.enig")) {
+            char base[1024], folder[1024];
+            hle_host_path_base("C:\\Saves", base, sizeof base);
+            if (hle_overlay_of(base, folder, sizeof folder) >= 0) {
+                NSURL *directory = [NSURL fileURLWithPath:@(folder) isDirectory:YES];
+                if ([NSFileManager.defaultManager createDirectoryAtURL:directory
+                                           withIntermediateDirectories:YES
+                                                            attributes:nil
+                                                                 error:nil])
+                    panel.directoryURL = directory;
+            }
+        }
         if (MEM32(options + 48))
             panel.title = @((char *)hle_ptr(MEM32(options + 48)));
         if ([panel runModal] != NSModalResponseOK)
@@ -121,7 +195,28 @@ static void registration(uint32_t hwnd) {
             click(hwnd, 1);
     } while (rejected);
 }
+// Enigmo ends the dialog and reconstructs it after a language or rotation
+// change. Finish any remaining selection in that internal pass.
+static BOOL finishingPreferences;
+static int pendingRotation = -1;
+
+static void finish_preferences(uint32_t hwnd) {
+    if (pendingRotation >= 0) {
+        int rotation = pendingRotation;
+        pendingRotation = -1;
+        finishingPreferences = YES;
+        click(hwnd, 1002 + rotation);
+        return;
+    }
+    finishingPreferences = NO;
+    click(hwnd, 1);
+}
+
 static void preferences(uint32_t hwnd) {
+    if (finishingPreferences) {
+        finish_preferences(hwnd);
+        return;
+    }
     NSAlert *alert = prompt(L(@"Preferences"), @"Enigmo Deluxe");
     [alert addButtonWithTitle:@"OK"];
     [alert addButtonWithTitle:L(@"Cancel")];
@@ -139,14 +234,17 @@ static void preferences(uint32_t hwnd) {
     }
     NSPopUpButton *rotation = [[NSPopUpButton alloc] initWithFrame:NSMakeRect(0, 49, 310, 28) pullsDown:NO];
     [rotation addItemsWithTitles:@[ L(@"Intuitive rotations"), L(@"Precision rotations") ]];
-    [rotation selectItemAtIndex:hle_send(item(hwnd, 1003), 0xf0, 0, 0) ? 1 : 0];
+    int originalRotation = hle_send(item(hwnd, 1003), 0xf0, 0, 0) ? 1 : 0;
+    [rotation selectItemAtIndex:originalRotation];
     [view addSubview:rotation];
     NSPopUpButton *language = [[NSPopUpButton alloc] initWithFrame:NSMakeRect(0, 9, 310, 28) pullsDown:NO];
     for (unsigned i = 0; i < languageCount; i++)
         [language addItemWithTitle:@(languages[i].name)];
+    unsigned originalLanguage = MEM32(0x4f6148);
     for (unsigned i = 0; i < languageCount; i++)
-        if (hle_send(item(hwnd, 1006 + i), 0xf0, 0, 0))
-            [language selectItemAtIndex:i];
+        if (hle_send(item(hwnd, languages[i].radio), 0xf0, 0, 0))
+            originalLanguage = i;
+    [language selectItemAtIndex:originalLanguage];
     [view addSubview:language];
     alert.accessoryView = view;
     NSModalResponse choice = [alert runModal];
@@ -163,10 +261,21 @@ static void preferences(uint32_t hwnd) {
             if (!!hle_send(button, 0xf0, 0, 0) != (checks[i].state == NSControlStateValueOn))
                 click(hwnd, ids[i]);
         }
-        click(hwnd, 1002 + (unsigned)rotation.indexOfSelectedItem);
-        click(hwnd, 1006 + (unsigned)language.indexOfSelectedItem);
+        if (rotation.indexOfSelectedItem != originalRotation)
+            pendingRotation = (int)rotation.indexOfSelectedItem;
+        unsigned selected = (unsigned)language.indexOfSelectedItem;
+        if (selected < languageCount && selected != originalLanguage) {
+            finishingPreferences = YES;
+            click(hwnd, languages[selected].radio);
+            if (MEM32(0x4f6148) == selected && NSBundle.mainBundle.bundleIdentifier) {
+                NSUserDefaults *settings = NSUserDefaults.standardUserDefaults;
+                [settings setObject:@(languages[selected].code) forKey:@"GameLanguage"];
+                [settings synchronize];
+            }
+            return;
+        }
     }
-    click(hwnd, 1);
+    finish_preferences(hwnd);
 }
 static void video_settings(uint32_t hwnd) {
     uint32_t combo = item(hwnd, 1013);

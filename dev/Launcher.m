@@ -269,7 +269,9 @@ static void selectValue(NSPopUpButton *popup, id value) {
     });
 }
 - (void)openProfile:(id)sender {
-    [NSWorkspace.sharedWorkspace openURL:self.profile];
+    NSURL *saves = [self.profile URLByAppendingPathComponent:@"UserData/Saves" isDirectory:YES];
+    [NSWorkspace.sharedWorkspace
+        openURL:[saves checkResourceIsReachableAndReturnError:nil] ? saves : self.profile];
 }
 - (void)quit:(id)sender {
     [NSApp terminate:nil];
@@ -324,6 +326,8 @@ static void selectValue(NSPopUpButton *popup, id value) {
     task.terminationHandler = ^(NSTask *finished) {
       dispatch_async(dispatch_get_main_queue(), ^{
         self.game = nil;
+        [NSUserDefaults.standardUserDefaults synchronize];
+        selectValue(self.language, [NSUserDefaults.standardUserDefaults stringForKey:@"GameLanguage"]);
         [self.window makeKeyAndOrderFront:nil];
         [NSApp activate];
         if (finished.terminationStatus != 0) {

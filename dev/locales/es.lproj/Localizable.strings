@@ -51,3 +51,7 @@
 "Linear" = "Lineal";
 "Vertical sync" = "Sincronización vertical";
 "Anisotropic" = "Anisotrópico";
+
+"Tutorial 1" = "1. El líquido sale a gotas.";
+"Tutorial 2" = "2. Coloca objetos para guiar\nel líquido en 3D.";
+"Tutorial 3" = "3. Lleva 50 gotas al recipiente\npara ganar.";

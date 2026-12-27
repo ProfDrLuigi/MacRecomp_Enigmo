@@ -51,3 +51,7 @@
 "Linear" = "Linear";
 "Vertical sync" = "Vertical sync";
 "Anisotropic" = "Anisotropic";
+
+"Tutorial 1" = "1. Liquid is dispensed.";
+"Tutorial 2" = "2. Place objects to guide\nthe liquid in 3D.";
+"Tutorial 3" = "3. Guide 50 drops into the\ncontainer to win!";

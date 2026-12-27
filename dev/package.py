@@ -84,11 +84,7 @@ def package(build, out):
         shutil.copy2(ROOT / "work.json", res)
         for folder in (ROOT / "locales").glob("*.lproj"):
             shutil.copytree(folder, res / folder.name)
-        icon = Path(tmp) / "original.png"
-        icon_tool = Path(tmp) / "makeIcon"
-        run("clang", "-arch", "arm64", "-mmacosx-version-min=26.6", "-fobjc-arc",
-            "-framework", "AppKit", ROOT / "Icon.m", "-o", icon_tool)
-        run(icon_tool, icon)
+        icon = ROOT / "Icon.png"
         if not make_icns(icon.read_bytes(), True, str(res / "Enigmo.icns"), tmp):
             raise RuntimeError("Unable to create the app icon")
         notices = {

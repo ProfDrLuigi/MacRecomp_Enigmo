@@ -51,3 +51,7 @@
 "Linear" = "Linear";
 "Vertical sync" = "Vertikale Synchronisation";
 "Anisotropic" = "Anisotrop";
+
+"Tutorial 1" = "1. Flüssigkeit tropft heraus.";
+"Tutorial 2" = "2. Lenke die Tropfen mit\nObjekten im 3D-Raum.";
+"Tutorial 3" = "3. Leite 50 Tropfen in den\nBehälter, um zu gewinnen!";

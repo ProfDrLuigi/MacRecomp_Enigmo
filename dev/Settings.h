@@ -16,14 +16,16 @@ static inline unsigned renderMode(void) {
     return index < renderModeCount ? index : 4;
 }
 
-// The original game's preferences and language radio buttons use this order.
+// Array indices are Enigmo 2.05 language IDs. Radio IDs have a different order.
 typedef struct {
     const char *code, *name, *lcid;
+    unsigned radio;
 } GameLanguage;
-static const GameLanguage languages[] = {{"en", "English", "0409"},   {"fr", "Français", "040c"},
-                                         {"de", "Deutsch", "0407"},   {"es", "Español", "040a"},
-                                         {"it", "Italiano", "0410"},  {"sv", "Svenska", "041d"},
-                                         {"nl", "Nederlands", "0413"}};
+static const GameLanguage languages[] = {
+    {"en", "English", "0409", 1006},    {"fr", "Français", "040c", 1008}, {"de", "Deutsch", "0407", 1007},
+    {"es", "Español", "040a", 1009},    {"it", "Italiano", "0410", 1010}, {"sv", "Svenska", "041d", 1011},
+    {"nl", "Nederlands", "0413", 1012},
+};
 enum { languageCount = sizeof(languages) / sizeof(languages[0]) };
 static inline unsigned languageIndex(const char *code) {
     for (unsigned i = 0; i < languageCount; i++)

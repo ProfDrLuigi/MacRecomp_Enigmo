@@ -24,6 +24,12 @@ class EnigmoCompiler(compiler_type(recomp.Recompiler)):
             if ins.mnemonic != "call" or ins.op_str != "0x4137a0":
                 raise ValueError("Unexpected Enigmo preference loader")
             return ["extern void enigmo_apply_language(void); enigmo_apply_language();", *code]
+        # Replace the instructions on the decoded HowTo.jpg before it is tiled.
+        if ins.address == 0x410c4a:
+            if ins.op_str != "eax, dword ptr [esp + 0x2c]":
+                raise ValueError("Unexpected Enigmo picture loader")
+            return [*code, "extern void enigmo_picture(uint32_t, uint32_t);",
+                    "enigmo_picture(M32(c->esp + 0xe8), c->eax);"]
         return code
 
 

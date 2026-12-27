@@ -55,7 +55,14 @@ and compare its manifest to `work.json`. The music tracks and AVI are excluded.
   a matching depth attachment and resolves to the presentation texture.
   Anisotropic filtering generates mipmaps for uploaded textures.
 - The launcher uses the macOS language. The game language is applied after
-  reading Preferences so a previously saved language cannot override it.
+  reading Preferences. An explicit in-game language change updates the launcher.
+  The original English tutorial picture is localized in memory at load time.
+  The seven language indices and their dialog controls are listed in Settings.h.
+- Campaign save and load panels start in UserData/Saves. The first save
+  prompts for a filename. Later saves use the same file for that campaign.
+  The level editor uses its own file dialog.
+- Icon.png is the supplied app artwork. The packaging script creates the Mac
+  icon set and bundles Enigmo.icns for Finder, the Dock and the launcher.
 
 ## Verification
 
