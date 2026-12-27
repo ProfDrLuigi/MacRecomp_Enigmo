@@ -23,8 +23,36 @@ class EnigmoCompiler(compiler_type(recomp.Recompiler)):
         if ins.address == 0x40d81d:
             if ins.mnemonic != "call" or ins.op_str != "0x4137a0":
                 raise ValueError("Unexpected Enigmo preference loader")
-            return ["extern void enigmo_apply_language(void); enigmo_apply_language();", *code]
-        # Replace the instructions on the decoded HowTo.jpg before it is tiled.
+            return ["extern void enigmo_apply_language(void); enigmo_apply_language();",
+                    "extern void enigmo_game_text(void); enigmo_game_text();", *code]
+        if ins.address == 0x414929:
+            if ins.mnemonic != "call" or ins.op_str != "0x415420":
+                raise ValueError("Unexpected Enigmo preferences exit")
+            return ["extern void enigmo_game_text(void); enigmo_game_text();", *code]
+        # The pause dialog copies its three labels into a local array before
+        # measuring their widths and building the matching mouse hit areas.
+        if ins.address == 0x40bf66:
+            if ins.bytes != bytes.fromhex("8d74342c"):
+                raise ValueError("Unexpected Enigmo pause menu")
+            return [*code, "extern void enigmo_pause_text(uint32_t); enigmo_pause_text(c->esi);"]
+        # Group 1 holds the HUD, level editor buttons and victory message.
+        if ins.address == 0x420fb2:
+            if ins.mnemonic != "call" or ins.op_str != "0x4193f0":
+                raise ValueError("Unexpected Enigmo sprite loader")
+            return [*code, "extern void enigmo_sprite_texture(unsigned, unsigned);",
+                    "if (M32(c->ebp + 8) == 1) enigmo_sprite_texture(M32(c->esp + 0x38), c->eax);"]
+        # Use the Windows key-down state for F1, just as the pause key uses it.
+        if ins.address == 0x420262:
+            if ins.bytes != bytes.fromhex("f7052c664f0000000100"):
+                raise ValueError("Unexpected Enigmo preferences shortcut")
+            return [line.replace("0x4F662Cu", "0x4F65CCu") for line in code]
+        # The Windows version resource lookup has no .exe on macOS. Display
+        # the verified game's version when the lookup returns "unknown".
+        if ins.address == 0x40fdfc:
+            if ins.bytes != bytes.fromhex("8d442424"):
+                raise ValueError("Unexpected Enigmo version label")
+            return [*code, 'if (!memcmp(G + c->eax, "unknown", 8)) memcpy(G + c->eax, "2.05", 5);']
+        # Localize pictures before the game splits them into textures.
         if ins.address == 0x410c4a:
             if ins.op_str != "eax, dword ptr [esp + 0x2c]":
                 raise ValueError("Unexpected Enigmo picture loader")
@@ -127,7 +155,15 @@ def link(build):
     old="RET(x ? x->menu : 0u, 1);"
     if user32.count(old)!=1:
         raise ValueError("Unexpected GetMenu implementation")
-    write_if_changed(gen/"user32.c",user32.replace(old,"RET(x ? (x->style & WS_CHILD ? x->id : x->menu) : 0u, 1);"))
+    user32=user32.replace(old,"RET(x ? (x->style & WS_CHILD ? x->id : x->menu) : 0u, 1);")
+    message="static void u_MessageBoxA(void) {"
+    if user32.count(message)!=1:
+        raise ValueError("Unexpected message box handler")
+    user32=user32.replace(message, message + """
+    extern int enigmo_message(uint32_t, uint32_t);
+    int result = enigmo_message(A32(1), A32(2));
+    if (result) RET(result, 4);""")
+    write_if_changed(gen/"user32.c",user32)
     files=[f for f in files if f.name not in ("module.c","user32.c")]
     files.append(gen/"user32.c")
     screen=(NATIVE/"screen.c").read_text()
@@ -138,7 +174,7 @@ def link(build):
     write_if_changed(gen/"screen.c",screen)
     files=[f for f in files if f.name!="screen.c"]
     files.append(gen/"screen.c")
-    files += [gen/"module.c",gen/"callbacks.c",*ROOT.glob("*.c"), ROOT/"dialogs.m", ROOT/"metal.m"]
+    files += [gen/"module.c",gen/"callbacks.c",*ROOT.glob("*.c"), ROOT/"dialogs.m", ROOT/"GameText.m", ROOT/"metal.m"]
     obj=compile_objects(build,files,includes(build)+["-O2"])
     obj+=sorted((build/"obj").glob("game_*.o"))+[build/"obj/table.o"]
     target=build/"enigmo-arm64"

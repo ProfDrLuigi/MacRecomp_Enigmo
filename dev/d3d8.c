@@ -272,10 +272,21 @@ static void indices(void) {
 typedef struct {
     uint32_t vt, refs, mem, size, width, height, pitch, format, levels, usage, pool;
     unsigned dirty, parent, level;
+    unsigned textSprite, language;
     void *native;
 } Resource;
 static Resource *resource(uint32_t addr) {
     return addr ? hle_ptr(addr) : NULL;
+}
+
+// Enigmo's texture ID indexes the OpenGL compatibility table. Tag the
+// native texture so a language change can redraw it from the original pixels.
+void enigmo_sprite_texture(unsigned index, unsigned texture) {
+    if (texture >= 512 || !((index >= 9 && index <= 14) || (index >= 19 && index <= 21) || index == 24))
+        return;
+    Resource *r = resource(MEM32(0x4e3400 + texture * 44));
+    if (r)
+        r->textSprite = index;
 }
 
 static void release_resource(void) {
@@ -503,7 +514,8 @@ static void unpack(float *f, uint32_t c) {
 static void *upload(Resource *r) {
     if (!r)
         return NULL;
-    if (!r->dirty)
+    unsigned language = r->textSprite ? MEM32(0x4f6148) : 0;
+    if (!r->dirty && r->language == language)
         return r->native;
     unsigned count = r->width * r->height;
     uint8_t *data = hle_ptr(r->mem);
@@ -535,6 +547,17 @@ static void *upload(Resource *r) {
             pixels[i] = p;
         }
     }
+    if (language) {
+        if (pixels == (uint32_t *)data) {
+            pixels = malloc(count * 4);
+            if (!pixels)
+                return r->native;
+            memcpy(pixels, data, count * 4);
+        }
+        extern void enigmo_sprite(unsigned, uint32_t *, unsigned);
+        enigmo_sprite(r->textSprite, pixels, count * 4);
+    }
+    r->language = language;
     r->native = metal_image(r->native, r->width, r->height, pixels);
     if (pixels != (uint32_t *)data)
         free(pixels);

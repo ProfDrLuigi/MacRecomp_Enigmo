@@ -22,17 +22,17 @@ Guide streams of liquid through 3D puzzles with bumpers, ramps and other tools. 
 
 ## Full version
 
-Google **“Enigmo Deluxe”** for information about the full version and how to obtain it. To activate the full game, enter your registered name, serial number and order number in the registration window. The game checks those details and saves the registration locally. You can also choose **Play Demo**.
+Google **“Enigmo Deluxe”** for information about the full version and how to obtain it. To activate the full game, enter your registered name, serial number and number of copies in the registration window. The game checks those details and saves the registration locally. You can also choose **Play Demo**.
 
 ## Features
 
-- **Game language** offers Automatic, English, French, German, Spanish, Italian, Swedish and Dutch. The launcher follows the preferred macOS language independently. Automatic uses that language for the game too. The instructions before the first level follow the selected game language. You can also change the language in the in-game preferences.
+- **Game language** offers Automatic, English, French, German, Spanish, Italian, Swedish and Dutch. The launcher follows the preferred macOS language independently. Automatic uses that language for the game too. The game language applies to menus, pause controls, the HUD, level editor, tutorial and in-game dialogs. Press **F1** to change it during play.
 - **Screen resolution** uses the modes reported by your Mac. In fullscreen, the launcher temporarily switches the display mode. In a window, it sets the window size within the available desktop. F11 or quitting restores your previous display mode.
 - **Internal resolution** offers 14 sizes, including 7680 × 4320 (8K UHD) and 7680 × 5760 (8K at 4:3). The game preserves its 4:3 proportions on widescreen displays.
 - Choose the MSAA levels supported by your GPU, linear or up to 16× anisotropic filtering, and vertical sync.
 - Native mouse and keyboard input, game preferences, local saves and an optional Metal HUD.
 - Sound effects and optional local music. To add music from your own installation, copy the original Ogg tracks into `~/Library/Application Support/PCNative/Enigmo Deluxe/UserData/Data/Audio/`.
-- **Open saves** opens the save folder in Finder once it exists. The first save prompts for a filename and defaults to `~/Library/Application Support/PCNative/Enigmo Deluxe/UserData/Saves/`. Subsequent saves reuse the same file. Choose **Continue Game** to select a saved game. Press **F1** in the game to change preferences and **F11** to toggle fullscreen.
+- **Open saves** opens the save folder in Finder once it exists. The first save prompts for a filename and defaults to `~/Library/Application Support/PCNative/Enigmo Deluxe/UserData/Saves/`. Subsequent saves reuse the same file. Choose **Continue Game** to select a saved game. Custom levels default to `UserData/Levels/` in the same profile. Press **F11** to toggle fullscreen.
 
 The wrapper contains native code and runtime libraries. Game files are installed separately. Registration and save data stay in the separate `UserData` folder when the launcher replaces the `work` folder.
 

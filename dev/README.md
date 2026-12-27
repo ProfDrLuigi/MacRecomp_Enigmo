@@ -56,11 +56,15 @@ and compare its manifest to `work.json`. The music tracks and AVI are excluded.
   Anisotropic filtering generates mipmaps for uploaded textures.
 - The launcher uses the macOS language. The game language is applied after
   reading Preferences. An explicit in-game language change updates the launcher.
-  The original English tutorial picture is localized in memory at load time.
   The seven language indices and their dialog controls are listed in Settings.h.
+  GameText.m supplies localized menu and pause strings in Mac Roman. The game
+  measures those strings to place the buttons and calculate their hit areas.
+  The tutorial, demo and credits screens are localized in memory during loading.
+  The renderer draws translated HUD and editor labels on a copy of the original
+  pixels. Changing languages with F1 refreshes the labels during gameplay.
 - Campaign save and load panels start in UserData/Saves. The first save
   prompts for a filename. Later saves use the same file for that campaign.
-  The level editor uses its own file dialog.
+  The level editor opens its own file dialog in UserData/Levels.
 - Icon.png is the supplied app artwork. The packaging script creates the Mac
   icon set and bundles Enigmo.icns for Finder, the Dock and the launcher.
 
@@ -71,6 +75,7 @@ The original registration rejected an invalid entry and accepted a valid one.
 Offline relaunch, localized menus, level 1, mouse dragging, 7680 × 4320 with
 4× MSAA and 16× filtering, and 7680 × 5760 with 2× MSAA were exercised.
 The fullscreen test switched to 1728 × 1117 and restored the previous mode.
-The full campaign, custom level editor and all hardware combinations remain
-untested. The legacy AVI intro is skipped. The Win32 network services are
+All seven language tables, pause menus and the language change during play
+were checked. A new custom level was opened in the editor. The full campaign
+and all hardware combinations remain untested. The legacy AVI intro is skipped. The Win32 network services are
 unavailable. The PE lift contains untranslated legacy CPU-specific paths.

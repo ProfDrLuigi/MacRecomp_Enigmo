@@ -1,7 +1,9 @@
 #import <AppKit/AppKit.h>
 #include "win32hle.h"
 #include "Settings.h"
-#define L(key) NSLocalizedString(key, nil)
+NSString *enigmo_string(NSString *key);
+void enigmo_info_picture(const char *file);
+#define L(key) enigmo_string(key)
 
 static void draw_hint(NSBundle *locale, unsigned index, NSRect bounds) {
     NSString *key = [NSString stringWithFormat:@"Tutorial %u", index];
@@ -30,7 +32,15 @@ void enigmo_picture(uint32_t spec, uint32_t picture) {
     if (!spec || !picture || !language || language >= languageCount)
         return;
     const char *path = hle_ptr(MEM32(spec + 0x104));
-    if (!path || strcasecmp(path, "C:\\Data\\Images\\HowTo.jpg"))
+    if (!path)
+        return;
+    const char *file = strrchr(path, '\\');
+    if (!file)
+        return;
+    file++;
+    BOOL tutorial = !strcasecmp(file, "HowTo.jpg");
+    if (!tutorial && strcasecmp(file, "Credits.jpg") && strcasecmp(file, "DemoQuit.jpg") &&
+        strcasecmp(file, "DemoExpired.jpg"))
         return;
     uint32_t map = MEM32(picture + 4);
     if (!map || MEM32(picture + 16) != 1024 || MEM32(picture + 20) != 768)
@@ -53,13 +63,17 @@ void enigmo_picture(uint32_t spec, uint32_t picture) {
         [NSGraphicsContext saveGraphicsState];
         NSGraphicsContext.currentContext = [NSGraphicsContext graphicsContextWithCGContext:context
                                                                                    flipped:NO];
-        draw_hint(locale, 1, NSMakeRect(186, 278, 262, 40));
-        draw_hint(locale, 2, NSMakeRect(154, 168, 306, 66));
-        draw_hint(locale, 3, NSMakeRect(525, 59, 296, 64));
+        if (tutorial) {
+            draw_hint(locale, 1, NSMakeRect(186, 278, 262, 40));
+            draw_hint(locale, 2, NSMakeRect(154, 168, 306, 66));
+            draw_hint(locale, 3, NSMakeRect(525, 59, 296, 64));
+        } else {
+            enigmo_info_picture(file);
+        }
         [NSGraphicsContext restoreGraphicsState];
         CGContextRelease(context);
         if (getenv("ENIGMO_TRACE"))
-            fprintf(stderr, "[tutorial] %s\n", languages[language].code);
+            fprintf(stderr, "[picture] %s %s\n", file, languages[language].code);
     }
 }
 
@@ -76,9 +90,15 @@ static void choose_file(BOOL save) {
             ((NSOpenPanel *)panel).canChooseDirectories = NO;
         uint32_t filter = MEM32(options + 12);
         const char *description = filter ? hle_ptr(filter) : NULL;
-        if (description && !strcmp(description + strlen(description) + 1, "*.enig")) {
+        const char *pattern = description ? description + strlen(description) + 1 : "";
+        BOOL campaign = !strcmp(pattern, "*.enig");
+        if (campaign || !strcmp(pattern, "*.egm")) {
+            if (campaign)
+                panel.title = save ? L(@"Save title") : L(@"Load title");
+            else
+                panel.title = save ? L(@"Save custom") : L(@"Open custom");
             char base[1024], folder[1024];
-            hle_host_path_base("C:\\Saves", base, sizeof base);
+            hle_host_path_base(campaign ? "C:\\Saves" : "C:\\Levels", base, sizeof base);
             if (hle_overlay_of(base, folder, sizeof folder) >= 0) {
                 NSURL *directory = [NSURL fileURLWithPath:@(folder) isDirectory:YES];
                 if ([NSFileManager.defaultManager createDirectoryAtURL:directory
@@ -88,8 +108,6 @@ static void choose_file(BOOL save) {
                     panel.directoryURL = directory;
             }
         }
-        if (MEM32(options + 48))
-            panel.title = @((char *)hle_ptr(MEM32(options + 48)));
         if ([panel runModal] != NSModalResponseOK)
             RET(0, 1);
         const char *path = panel.URL.fileSystemRepresentation;
@@ -145,23 +163,73 @@ static void notify_user(NSString *title, NSString *message) {
     [alert addButtonWithTitle:@"OK"];
     [alert runModal];
 }
+int enigmo_message(uint32_t address, uint32_t title) {
+    if (title == 0x49eb00) {
+        @autoreleasepool {
+            NSAlert *alert = prompt(@"Enigmo Deluxe", L(@"Demo unavailable"));
+            [alert addButtonWithTitle:L(@"Cancel")];
+            [alert addButtonWithTitle:L(@"Buy full version")];
+            return [alert runModal] == NSAlertSecondButtonReturn ? 6 : 7;
+        }
+    }
+    NSString *message;
+    switch (address) {
+    case 0x4a0530:
+        message = @"Incompatible custom";
+        break;
+    case 0x4a05a8:
+        message = @"Invalid custom";
+        break;
+    case 0x4a04b0:
+    case 0x4a04d4:
+    case 0x4a04fc:
+        message = @"Load custom error";
+        break;
+    case 0x4a0618:
+    case 0x4a063c:
+    case 0x4a0670:
+        message = @"Save custom error";
+        break;
+    case 0x4a0844:
+    case 0x4a0860:
+    case 0x4a0888:
+    case 0x4a08a0:
+        message = @"Save error";
+        break;
+    case 0x4a08cc:
+    case 0x4a08e4:
+    case 0x4a08fc:
+        message = @"Load error";
+        break;
+    case 0x4a0930:
+        message = @"Incompatible save";
+        break;
+    default:
+        return 0;
+    }
+    @autoreleasepool {
+        notify_user(@"Enigmo Deluxe", L(message));
+    }
+    return 1;
+}
+
 static BOOL rejected;
 static void registration(uint32_t hwnd) {
     NSAlert *alert = prompt(L(@"Register Enigmo Deluxe"),
-                            L(@"Enter the details from your order to activate the full game."));
+                            L(@"Enter your registration details to activate the full game."));
     [alert addButtonWithTitle:L(@"Register")];
     [alert addButtonWithTitle:L(@"Play Demo")];
     [alert addButtonWithTitle:L(@"Quit")];
-    NSView *body = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 356, 124)];
-    NSArray *labels = @[ L(@"Name"), L(@"Serial number"), L(@"Order number") ];
+    NSView *body = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 402, 124)];
+    NSArray *labels = @[ L(@"Name"), L(@"Serial number"), L(@"Number of Copies") ];
     NSMutableArray<NSTextField *> *fields = [NSMutableArray array];
     for (int i = 0; i < 3; i++) {
         int y = 88 - i * 38;
         NSTextField *label = [NSTextField labelWithString:labels[i]];
-        label.frame = NSMakeRect(0, y, 151, 22);
+        label.frame = NSMakeRect(0, y, 175, 22);
         [body addSubview:label];
         NSTextField *field = i == 1 ? [NSSecureTextField new] : [NSTextField new];
-        field.frame = NSMakeRect(156, y, 200, 24);
+        field.frame = NSMakeRect(182, y, 220, 24);
         [body addSubview:field];
         [fields addObject:field];
     }
@@ -304,7 +372,8 @@ void enigmo_dialog(uint32_t hwnd, uint32_t id) {
             click(hwnd, 1);
         } else if (id == 201) {
             rejected = YES;
-            notify_user(L(@"Registration failed"), L(@"Check your name, serial number and order number."));
+            notify_user(L(@"Registration failed"),
+                        L(@"Check your name, serial number and number of copies."));
             click(hwnd, 1);
         } else if (id == 139 || (id >= 165 && id <= 170))
             preferences(hwnd);
