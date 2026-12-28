@@ -1,10 +1,10 @@
 # Enigmo Deluxe for macOS
 
-**Enigmo Deluxe 2.05 · Wrapper 1.1.0 · Apple silicon · macOS 26.6 or later**
+**Enigmo Deluxe 2.05 · Wrapper 1.1.1 · Apple silicon · macOS 26.6 or later**
 
 Guide streams of liquid through 3D puzzles with bumpers, ramps and other tools. The Mac version runs natively on Apple silicon and uses Metal for rendering.
 
-[Download the macOS wrapper](https://github.com/ProfDrLuigi/MacRecomp_Enigmo/releases/download/v1.1.0/Enigmo-Deluxe-macOS-arm64-1.1.0.zip) · [SHA-256](https://github.com/ProfDrLuigi/MacRecomp_Enigmo/releases/download/v1.1.0/SHA256SUMS)
+[Download the macOS wrapper](https://github.com/ProfDrLuigi/MacRecomp_Enigmo/releases/download/v1.1.1/Enigmo-Deluxe-macOS-arm64-1.1.1.zip) · [SHA-256](https://github.com/ProfDrLuigi/MacRecomp_Enigmo/releases/download/v1.1.1/SHA256SUMS)
 
 ## Screenshots
 
@@ -17,7 +17,7 @@ Guide streams of liquid through 3D puzzles with bumpers, ramps and other tools. 
 ## First launch
 
 1. Unzip the release and open **Enigmo Deluxe.app**. The launcher downloads [work.zip](work.zip), checks its SHA-256 digest and installs the game under `~/Library/Application Support/PCNative/Enigmo Deluxe/work/`.
-2. The launcher uses the macOS Git client to fetch the archive. You can also select a local copy of `work.zip` if the download fails.
+2. The launcher uses the built-in macOS `curl` to download the archive over HTTPS. You can run the game without Git or Xcode Command Line Tools. If the download fails, choose a local copy of `work.zip`.
 3. Choose the game language and graphics settings, then click **Play**. Subsequent launches use the local installation and work offline.
 
 ## Full version

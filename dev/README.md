@@ -32,8 +32,10 @@ for the library packaging helper.
 
 The build checks the archive and PE32 image against the pinned hashes, lifts
 the game, builds the native host, copies the seven localizations and signs
-the app ad hoc. The launcher checks the installed files on every start. The
-private repository supplies the archive via Git on first launch.
+the app ad hoc. The launcher checks the installed files on every start. On first launch,
+the wrapper uses macOS /usr/bin/curl to download the pinned work.zip over HTTPS.
+Players can also select a local copy. Both paths verify the archive and each
+extracted file against the bundled manifest.
 
 To rebuild the local pack from your own installer, use 7-Zip and UPX 5.2.0
 under `tools/enigmo/upx/5.2.0/bin/upx`. Pass the original installer to

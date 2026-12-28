@@ -1,7 +1,10 @@
 #import <AppKit/AppKit.h>
 #import <CommonCrypto/CommonDigest.h>
 
-static NSString *const remote = @"https://github.com/ProfDrLuigi/MacRecomp_Enigmo.git";
+// Pin the archive to the revision that matches the bundled work.json.
+static NSString *const archiveURL =
+    @"https://raw.githubusercontent.com/ProfDrLuigi/MacRecomp_Enigmo/"
+    @"9906fd0a54954eb28815aff7699bdb14fd3a7ae9/work.zip";
 
 static NSString *digest(NSURL *file) {
     NSData *data = [NSData dataWithContentsOfURL:file options:NSDataReadingMappedIfSafe error:nil];
@@ -26,41 +29,26 @@ static BOOL verified(NSURL *work, NSDictionary *files) {
     return YES;
 }
 
-static BOOL execute(NSString *binary, NSArray *args, NSURL *output) {
+static BOOL execute(NSString *binary, NSArray *args) {
     NSTask *task = [NSTask new];
     task.executableURL = [NSURL fileURLWithPath:binary];
     task.arguments = args;
-    NSMutableDictionary *env = NSProcessInfo.processInfo.environment.mutableCopy;
-    env[@"GIT_TERMINAL_PROMPT"] = @"0";
-    task.environment = env;
     task.standardInput = NSFileHandle.fileHandleWithNullDevice;
     task.standardError = NSFileHandle.fileHandleWithNullDevice;
-    NSFileHandle *handle = nil;
-    if (output) {
-        [NSFileManager.defaultManager createFileAtPath:output.path contents:nil attributes:nil];
-        handle = [NSFileHandle fileHandleForWritingAtPath:output.path];
-        if (!handle)
-            return NO;
-    }
-    task.standardOutput = handle ?: NSFileHandle.fileHandleWithNullDevice;
-    NSError *error;
-    BOOL launched = [task launchAndReturnError:&error];
-    if (launched)
-        [task waitUntilExit];
-    [handle closeFile];
-    return launched && task.terminationStatus == 0;
+    task.standardOutput = NSFileHandle.fileHandleWithNullDevice;
+    if (![task launchAndReturnError:nil])
+        return NO;
+    [task waitUntilExit];
+    return task.terminationStatus == 0;
 }
 
-static BOOL fetch(NSURL *staging, NSURL *archive) {
-    NSURL *clone = [staging URLByAppendingPathComponent:@"repository"];
-    if (!execute(
-            @"/usr/bin/git",
-            @[
-                @"clone", @"--quiet", @"--depth=1", @"--no-checkout", @"--branch", @"main", remote, clone.path
-            ],
-            nil))
-        return NO;
-    return execute(@"/usr/bin/git", @[ @"-C", clone.path, @"show", @"HEAD:work.zip" ], archive);
+static BOOL fetch(NSURL *archive) {
+    return execute(@"/usr/bin/curl", @[
+        @"--disable", @"--fail", @"--silent", @"--location",
+        @"--proto", @"=https", @"--proto-redir", @"=https",
+        @"--connect-timeout", @"15", @"--max-time", @"120",
+        @"--max-filesize", @"33554432", @"--output", archive.path, archiveURL
+    ]);
 }
 
 static NSString *install(NSURL *profile, NSURL *manual) {
@@ -88,11 +76,11 @@ static NSString *install(NSURL *profile, NSURL *manual) {
         if (manual) {
             if (![fm copyItemAtURL:manual toURL:archive error:nil])
                 return @"copy";
-        } else if (!fetch(tmp, archive))
+        } else if (!fetch(archive))
             return @"network";
         if (![digest(archive) isEqualToString:manifest[@"archive"]])
             return @"checksum";
-        if (!execute(@"/usr/bin/ditto", @[ @"-x", @"-k", archive.path, tmp.path ], nil))
+        if (!execute(@"/usr/bin/ditto", @[ @"-x", @"-k", archive.path, tmp.path ]))
             return @"unpack";
         NSURL *unpacked = [tmp URLByAppendingPathComponent:@"work" isDirectory:YES];
         if (!verified(unpacked, files))

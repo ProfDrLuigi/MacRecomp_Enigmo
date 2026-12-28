@@ -110,7 +110,7 @@ def package(build, out):
             "CFBundleName": TITLE, "CFBundleDisplayName": TITLE,
             "CFBundleExecutable": launcher.name, "CFBundleIconFile": "Enigmo.icns",
             "CFBundlePackageType": "APPL", "CFBundleInfoDictionaryVersion": "6.0",
-            "CFBundleVersion": "1.1.0", "CFBundleShortVersionString": "1.1.0",
+            "CFBundleVersion": "1.1.1", "CFBundleShortVersionString": "1.1.1",
             "LSMinimumSystemVersion": "26.6", "NSHighResolutionCapable": True,
             "LSApplicationCategoryType": "public.app-category.puzzle-games",
             "CFBundleDevelopmentRegion": "en", "CFBundleLocalizations": ["en", "fr", "de", "es", "it", "sv", "nl"],
